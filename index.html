@@ -1,0 +1,1408 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Журнал робіт · прототип 2 — записи, каса, розрахунки</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e6e8ee;
+  --accent:#2563eb; --accent-soft:#eef3ff; --ok:#059669; --ok-soft:#e7f6ef;
+  --warn:#b45309; --warn-soft:#fff4e0; --bad:#dc2626; --bad-soft:#fdecec;
+  --r:16px; --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.layout{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+/* sidebar */
+.side{background:#fff;border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 18px}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#0ea5e9);display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.brand b{display:block;font-size:14px;letter-spacing:-.2px}
+.brand span{display:block;font-size:11px;color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:9px 10px;border-radius:10px;cursor:pointer;text-align:left;color:#334155;font-weight:500}
+.nav button:hover{background:#f3f5f9}
+.nav button.on{background:var(--accent-soft);color:var(--accent)}
+.nav svg{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.side .foot{margin-top:20px;padding:10px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+/* main */
+.main{min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;background:rgba(246,247,249,.86);backdrop-filter:blur(6px);position:sticky;top:0;z-index:20;border-bottom:1px solid transparent}
+.top.stuck{border-color:var(--line)}
+.top h1{font-size:18px;margin:0;letter-spacing:-.3px}
+.top .sub{font-size:12px;color:var(--muted)}
+.content{padding:6px 22px 48px;max-width:1180px}
+@media(min-width:1300px){.content{max-width:1360px}}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:16px 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--muted);margin-bottom:6px}
+.kpi .v{font-size:22px;font-weight:650;letter-spacing:-.5px}
+.kpi .h{font-size:11px;color:var(--muted);margin-top:2px}
+.kpi.blue .v{color:var(--accent)} .kpi.green .v{color:var(--ok)} .kpi.red .v{color:var(--bad)} .kpi.amber .v{color:var(--warn)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+h2.sec{font-size:14px;margin:22px 0 10px;letter-spacing:-.2px}
+h2.sec .muted{font-weight:400;color:var(--muted);font-size:12px}
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.toolbar .grow{flex:1 1 200px}
+input:not([type]),input[type=text],input[type=search],input[type=number],input[type=date],input[type=tel],input[type=time],select,textarea{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:#bfd2ff;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+label.f{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:#f7f8fb}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#1d4fd7}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent)}
+.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
+.btn.danger{color:var(--bad);border-color:#f3c9c9}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 6px;cursor:pointer;font-weight:600;font-size:13px}
+.seg button:hover{background:#f7f8fb}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fab{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 10px 28px rgba(37,99,235,.35);z-index:50;display:grid;place-items:center;transition:transform .15s}
+.fab:hover{transform:scale(1.06);background:#1d4fd7}
+@media(max-width:960px){.fab{right:16px;bottom:16px;width:52px;height:52px}}
+/* table */
+.tablewrap{overflow-x:auto;border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fbfbfd}
+td{padding:10px 12px;border-bottom:1px solid #f1f2f6;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafbff}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.muted,.muted{color:var(--muted)}
+.small{font-size:12px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.2px}
+.badge.nal{background:var(--ok-soft);color:var(--ok)}
+.badge.bn{background:#eef2ff;color:#4338ca}
+.badge.kasko{background:#f3e8ff;color:#7e22ce}
+.badge.borg{background:var(--bad-soft);color:var(--bad)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.totals{display:flex;gap:18px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line);background:#fbfbfd;font-size:13px}
+.totals b{font-variant-numeric:tabular-nums}
+/* empty */
+.empty{padding:34px 18px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);margin-bottom:4px;font-size:15px}
+/* debtors */
+.debtor{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #f1f2f6}
+.debtor:last-child{border-bottom:0}
+.debtor .n{font-weight:600}
+.debtor .sum{font-weight:650;font-variant-numeric:tabular-nums}
+details.jobs{margin-top:8px}
+details.jobs summary{cursor:pointer;color:var(--accent);font-size:12px}
+details.jobs table{min-width:520px;margin-top:8px}
+/* bars */
+.bars{display:flex;align-items:stretch;gap:6px;height:150px;padding:10px 4px 0}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:26px;height:100%}
+.bar .track{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.bar .fill{width:100%;max-width:30px;background:linear-gradient(180deg,#60a5fa,#2563eb);border-radius:6px 6px 3px 3px;min-height:2px}
+.bar .cap{font-size:9px;color:var(--muted);white-space:nowrap}
+.bar .val{font-size:9px;color:#475569}
+.hbar{display:grid;grid-template-columns:150px 1fr 80px;gap:10px;align-items:center;margin:7px 0;font-size:12px}
+.hbar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .tr{background:#eef2f7;border-radius:6px;height:8px;overflow:hidden}
+.hbar .tr i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.hbar .v{text-align:right;font-variant-numeric:tabular-nums;color:#334155}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.36);display:flex;align-items:flex-start;justify-content:center;padding:5vh 14px;z-index:100;overflow:auto}
+.modal .box{background:#fff;border-radius:18px;max-width:560px;width:100%;box-shadow:0 24px 60px rgba(15,23,42,.2);padding:20px}
+.modal h3{margin:0 0 14px;font-size:16px}
+.modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.modal .row1{display:block;margin-bottom:10px}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+/* toast */
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:200}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* v2: публичная запись, сводная таблица */
+body.public .side, body.public .top, body.public .fab { display:none !important; }
+body.public .layout { grid-template-columns:1fr; }
+body.public .content { padding:26px 14px 40px; max-width:640px; margin:0 auto; }
+.book-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow)}
+.book-card h1{font-size:24px;margin:6px 0 4px;letter-spacing:-.4px}
+.book-card .kicker{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.book-card .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.book-card .row1{display:block;margin-bottom:10px}
+table.pivot th, table.pivot td{padding:7px 8px;font-size:12px;white-space:nowrap}
+table.pivot th:first-child, table.pivot td:first-child{position:sticky;left:0;background:#fff;z-index:1}
+table.pivot tfoot td{background:#f7f9fc;font-weight:600;border-top:1px solid var(--line)}
+@media(max-width:640px){ .book-card .row{grid-template-columns:1fr} }
+/* responsive */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px;display:flex;gap:10px;align-items:center;overflow-x:auto}
+  .brand{padding:0 8px 0 2px;flex:0 0 auto}
+  .brand b,.brand span{display:none}
+  .nav{flex-direction:row;gap:4px}
+  .nav button{white-space:nowrap;padding:7px 10px}
+  .nav span.lbl{display:inline}
+  .side .foot{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .content{padding:4px 12px 40px}
+  .top{padding:12px 14px}
+}
+@media(max-width:520px){ .kpis{grid-template-columns:1fr 1fr} .modal .row{grid-template-columns:1fr} }
+/* print */
+#print-area{display:none}
+@media print{
+  body{background:#fff}
+  .layout,#toast,.modal{display:none !important}
+  #print-area{display:block;padding:10px}
+  #print-area table{min-width:0}
+  #print-area th,#print-area td{padding:6px 8px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">Ж</div>
+      <div><b>Журнал робіт</b><span>облік автосервісу</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">Дані зберігаються локально в браузері. Експорт — у «Налаштуваннях».</div>
+  </aside>
+  <div class="main">
+    <div class="top" id="top">
+      <div><h1 id="title">Огляд</h1><div class="sub" id="subtitle"></div></div>
+      <div id="top-actions" style="display:flex;gap:8px"></div>
+    </div>
+    <div class="content" id="view"></div>
+  </div>
+</div>
+<div id="modal-root"></div>
+<button class="fab" data-act="add-job" title="Нова робота" aria-label="Нова робота">+</button>
+<div id="toast"></div>
+<div id="print-area"></div>
+
+<script>
+const SEED = {"price":[{"name":"Легкові R13 · Зняття і установка","price":75,"group":"Легкові"},{"name":"Легкові R14 · Зняття і установка","price":85,"group":"Легкові"},{"name":"Легкові R15 · Зняття і установка","price":90,"group":"Легкові"},{"name":"Легкові R16 · Зняття і установка","price":90,"group":"Легкові"},{"name":"Легкові R17 · Зняття і установка","price":100,"group":"Легкові"},{"name":"Легкові R18 · Зняття і установка","price":110,"group":"Легкові"},{"name":"Легкові R19 · Зняття і установка","price":120,"group":"Легкові"},{"name":"Легкові R20 · Зняття і установка","price":125,"group":"Легкові"},{"name":"Легкові R21 · Зняття і установка","price":135,"group":"Легкові"},{"name":"Легкові R13 · Шиномонтаж","price":80,"group":"Легкові"},{"name":"Легкові R14 · Шиномонтаж","price":85,"group":"Легкові"},{"name":"Легкові R15 · Шиномонтаж","price":95,"group":"Легкові"},{"name":"Легкові R16 · Шиномонтаж","price":95,"group":"Легкові"},{"name":"Легкові R17 · Шиномонтаж","price":100,"group":"Легкові"},{"name":"Легкові R18 · Шиномонтаж","price":110,"group":"Легкові"},{"name":"Легкові R19 · Шиномонтаж","price":120,"group":"Легкові"},{"name":"Легкові R20 · Шиномонтаж","price":125,"group":"Легкові"},{"name":"Легкові R21 · Шиномонтаж","price":135,"group":"Легкові"},{"name":"Легкові R13 · Балансування","price":70,"group":"Легкові"},{"name":"Легкові R14 · Балансування","price":80,"group":"Легкові"},{"name":"Легкові R15 · Балансування","price":90,"group":"Легкові"},{"name":"Легкові R16 · Балансування","price":90,"group":"Легкові"},{"name":"Легкові R17 · Балансування","price":100,"group":"Легкові"},{"name":"Легкові R18 · Балансування","price":105,"group":"Легкові"},{"name":"Легкові R19 · Балансування","price":110,"group":"Легкові"},{"name":"Легкові R20 · Балансування","price":125,"group":"Легкові"},{"name":"Легкові R21 · Балансування","price":130,"group":"Легкові"},{"name":"Легкові R13 · за 1 колесо","price":225,"group":"Легкові"},{"name":"Легкові R14 · за 1 колесо","price":250,"group":"Легкові"},{"name":"Легкові R15 · за 1 колесо","price":275,"group":"Легкові"},{"name":"Легкові R16 · за 1 колесо","price":275,"group":"Легкові"},{"name":"Легкові R17 · за 1 колесо","price":300,"group":"Легкові"},{"name":"Легкові R18 · за 1 колесо","price":325,"group":"Легкові"},{"name":"Легкові R19 · за 1 колесо","price":350,"group":"Легкові"},{"name":"Легкові R20 · за 1 колесо","price":375,"group":"Легкові"},{"name":"Легкові R21 · за 1 колесо","price":400,"group":"Легкові"},{"name":"Легкові R13 · за 2 колеса","price":450,"group":"Легкові"},{"name":"Легкові R14 · за 2 колеса","price":500,"group":"Легкові"},{"name":"Легкові R15 · за 2 колеса","price":550,"group":"Легкові"},{"name":"Легкові R16 · за 2 колеса","price":550,"group":"Легкові"},{"name":"Легкові R17 · за 2 колеса","price":600,"group":"Легкові"},{"name":"Легкові R18 · за 2 колеса","price":650,"group":"Легкові"},{"name":"Легкові R19 · за 2 колеса","price":700,"group":"Легкові"},{"name":"Легкові R20 · за 2 колеса","price":750,"group":"Легкові"},{"name":"Легкові R21 · за 2 колеса","price":800,"group":"Легкові"},{"name":"Легкові R13 · за 3 колеса","price":675,"group":"Легкові"},{"name":"Легкові R14 · за 3 колеса","price":750,"group":"Легкові"},{"name":"Легкові R15 · за 3 колеса","price":825,"group":"Легкові"},{"name":"Легкові R16 · за 3 колеса","price":825,"group":"Легкові"},{"name":"Легкові R17 · за 3 колеса","price":900,"group":"Легкові"},{"name":"Легкові R18 · за 3 колеса","price":975,"group":"Легкові"},{"name":"Легкові R19 · за 3 колеса","price":1050,"group":"Легкові"},{"name":"Легкові R20 · за 3 колеса","price":1125,"group":"Легкові"},{"name":"Легкові R21 · за 3 колеса","price":1200,"group":"Легкові"},{"name":"Легкові R13 · за 4 колеса","price":900,"group":"Легкові"},{"name":"Легкові R14 · за 4 колеса","price":1000,"group":"Легкові"},{"name":"Легкові R15 · за 4 колеса","price":1100,"group":"Легкові"},{"name":"Легкові R16 · за 4 колеса","price":1100,"group":"Легкові"},{"name":"Легкові R17 · за 4 колеса","price":1200,"group":"Легкові"},{"name":"Легкові R18 · за 4 колеса","price":1300,"group":"Легкові"},{"name":"Легкові R19 · за 4 колеса","price":1400,"group":"Легкові"},{"name":"Легкові R20 · за 4 колеса","price":1500,"group":"Легкові"},{"name":"Легкові R21 · за 4 колеса","price":1600,"group":"Легкові"},{"name":"Джип R15 · Зняття і установка","price":100,"group":"Джип"},{"name":"Джип R16 · Зняття і установка","price":105,"group":"Джип"},{"name":"Джип R17 · Зняття і установка","price":115,"group":"Джип"},{"name":"Джип R18 · Зняття і установка","price":125,"group":"Джип"},{"name":"Джип R19 · Зняття і установка","price":130,"group":"Джип"},{"name":"Джип R20 · Зняття і установка","price":150,"group":"Джип"},{"name":"Джип R15 · Шиномонтаж","price":100,"group":"Джип"},{"name":"Джип R16 · Шиномонтаж","price":100,"group":"Джип"},{"name":"Джип R17 · Шиномонтаж","price":115,"group":"Джип"},{"name":"Джип R18 · Шиномонтаж","price":125,"group":"Джип"},{"name":"Джип R19 · Шиномонтаж","price":135,"group":"Джип"},{"name":"Джип R20 · Шиномонтаж","price":150,"group":"Джип"},{"name":"Джип R15 · Балансування","price":100,"group":"Джип"},{"name":"Джип R16 · Балансування","price":110,"group":"Джип"},{"name":"Джип R17 · Балансування","price":120,"group":"Джип"},{"name":"Джип R18 · Балансування","price":125,"group":"Джип"},{"name":"Джип R19 · Балансування","price":135,"group":"Джип"},{"name":"Джип R20 · Балансування","price":150,"group":"Джип"},{"name":"Джип R15 · за 1 колесо","price":300,"group":"Джип"},{"name":"Джип R16 · за 1 колесо","price":325,"group":"Джип"},{"name":"Джип R17 · за 1 колесо","price":350,"group":"Джип"},{"name":"Джип R18 · за 1 колесо","price":375,"group":"Джип"},{"name":"Джип R19 · за 1 колесо","price":400,"group":"Джип"},{"name":"Джип R20 · за 1 колесо","price":450,"group":"Джип"},{"name":"Джип R15 · за 2 колеса","price":600,"group":"Джип"},{"name":"Джип R16 · за 2 колеса","price":650,"group":"Джип"},{"name":"Джип R17 · за 2 колеса","price":700,"group":"Джип"},{"name":"Джип R18 · за 2 колеса","price":750,"group":"Джип"},{"name":"Джип R19 · за 2 колеса","price":800,"group":"Джип"},{"name":"Джип R20 · за 2 колеса","price":900,"group":"Джип"},{"name":"Джип R15 · за 3 колеса","price":900,"group":"Джип"},{"name":"Джип R16 · за 3 колеса","price":975,"group":"Джип"},{"name":"Джип R17 · за 3 колеса","price":1050,"group":"Джип"},{"name":"Джип R18 · за 3 колеса","price":1125,"group":"Джип"},{"name":"Джип R19 · за 3 колеса","price":1200,"group":"Джип"},{"name":"Джип R20 · за 3 колеса","price":1350,"group":"Джип"},{"name":"Джип R15 · за 4 колеса","price":1200,"group":"Джип"},{"name":"Джип R16 · за 4 колеса","price":1300,"group":"Джип"},{"name":"Джип R17 · за 4 колеса","price":1400,"group":"Джип"},{"name":"Джип R18 · за 4 колеса","price":1500,"group":"Джип"},{"name":"Джип R19 · за 4 колеса","price":1600,"group":"Джип"},{"name":"Джип R20 · за 4 колеса","price":1800,"group":"Джип"},{"name":"Заміна вентиля шини, 1 шт","price":30,"group":"Додатково"},{"name":"Пакет для шин, 1 шт","price":25,"group":"Додатково"},{"name":"Перекидка + підкачка Р13–15","price":300,"group":"Додатково"},{"name":"Перекидка + підкачка Р16–19","price":400,"group":"Додатково"},{"name":"Перекидка + підкачка Р20–22","price":500,"group":"Додатково"},{"name":"Ремонт шини пластирем 16\"","price":100,"group":"Додатково"},{"name":"Ремонт шини пластирем 17\"","price":150,"group":"Додатково"},{"name":"Ремонт шини пластирем 18\"","price":200,"group":"Додатково"},{"name":"Ремонт шини пластирем 19\"","price":300,"group":"Додатково"},{"name":"Ремонт шини пластирем 20\"","price":400,"group":"Додатково"}]};
+</script>
+<script>
+/* ============================== state ============================== */
+const LS_KEY = 'algo_journal_v2';
+const FORMS = ['НАЛ','Б/Н','КАСКО','БОРГ'];
+const DEFAULT_CATEGORIES = ['Зарплата','Матеріали','Оренда','Інструмент','Паливо','Податки','Інше'];
+
+function isoShift(off){
+  const d = new Date(); d.setDate(d.getDate() + off);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+const DEMO_WORKS = [
+  ['Шиномонтаж R16, 4 колеса', 900], ['Шиномонтаж R17, 4 колеса', 1100], ['Шиномонтаж R15, 4 колеса', 900],
+  ['Шиномонтаж R19, 4 колеса', 1300], ['Балансування 1 колеса', 80], ['Ремонт шини (пластир)', 150],
+  ['Хімчистка салону', 1200], ['Пилосос салону', 300], ['Заміна масла (робота)', 350],
+  ['Заправка кондиціонера', 900], ['Полировка фар (пара)', 600], ['Зняття / установка колеса', 70]
+];
+const DEMO_CARS = ['Сід','Фокус','Пасат','Октавія','Куга','Меган','Лачетті','Королла'];
+const DEMO_CUSTOMERS = ['Роздріб','Автопарк «Демо»','Шевченко О.О.','Коваленко І.І.'];
+const DEMO_WORKERS = ['Майстер 1','Майстер 2'];
+
+function demoData(){
+  let s = 987654321;
+  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+
+  // ---- виконані роботи за останні 60 днів ----
+  const jobs = [];
+  let jid = 1;
+  for(let off = -60; off <= 0; off++){
+    if(off !== 0 && rnd() < 0.16) continue;
+    const n = 2 + Math.floor(rnd() * 4);
+    for(let k = 0; k < n; k++){
+      const [work, base] = pick(DEMO_WORKS);
+      const car = pick(DEMO_CARS);
+      let customer = 'Роздріб', form = 'НАЛ', paid = base;
+      const r = rnd();
+      if(r > 0.88){ customer = pick(DEMO_CUSTOMERS.slice(1)); form = 'Б/Н'; paid = 0; }
+      else if(r > 0.82){ customer = 'Шевченко О.О.'; form = 'КАСКО'; paid = 0; }
+      else if(r > 0.74){ customer = pick(DEMO_CUSTOMERS.slice(1)); form = 'БОРГ'; paid = 0; }
+      jobs.push({
+        id: 'ЗМ-' + String(jid++).padStart(4,'0'), date: isoShift(off), work, car, customer,
+        amount: base, form, paid, paidDate: paid ? isoShift(off) : null,
+        worker: pick(DEMO_WORKERS), note: ''
+      });
+    }
+  }
+
+  // ---- записи (заявки) ----
+  const bookings = [];
+  let bid = 1;
+  const times = ['09:00','10:30','12:00','14:00','16:00','17:30'];
+  const addBooking = (off, i, status, source) => {
+    const [svc, pr] = pick(DEMO_WORKS);
+    bookings.push({
+      id: 'ЗП-' + String(bid++).padStart(4,'0'),
+      date: isoShift(off), time: times[i % times.length],
+      name: pick(['Олег','Марія','Іван','Наталія','Сергій','Анна','Петро','Юлія']),
+      phone: '+380 (0' + (50 + Math.floor(rnd()*40)) + ') ' + String(100 + Math.floor(rnd()*899)) + '-' +
+             String(10 + Math.floor(rnd()*89)) + '-' + String(10 + Math.floor(rnd()*89)),
+      car: pick(DEMO_CARS), service: svc, price: pr, master: pick(DEMO_WORKERS),
+      source: source, status: status, note: '', jobId: null, created: isoShift(off - 1)
+    });
+  };
+  // сьогодні
+  addBooking(0, 0, 'виконано', 'телефон');
+  addBooking(0, 1, 'підтверджено', 'сайт');
+  addBooking(0, 2, 'нове', 'телефон');
+  addBooking(0, 3, 'нове', 'бот');
+  addBooking(0, 5, 'скасовано', 'на місці');
+  // завтра
+  addBooking(1, 0, 'підтверджено', 'телефон');
+  addBooking(1, 2, 'нове', 'сайт');
+  addBooking(1, 4, 'нове', 'телефон');
+  // вчора
+  addBooking(-1, 1, 'виконано', 'на місці');
+  addBooking(-1, 3, 'виконано', 'телефон');
+  addBooking(-2, 2, 'виконано', 'бот');
+
+  // ---- витрати за 9 місяців ----
+  const expenses = [];
+  let eid = 1;
+  const today = isoShift(0);
+  const nowD = new Date();
+  const pushExp = (dateISO, category, desc, amount, form) => {
+    if(dateISO > today) dateISO = today;
+    expenses.push({ id: 'ВТ-' + String(eid++).padStart(3,'0'), date: dateISO, category, desc, amount, form: form || 'НАЛ', status: 'підтверджено', source: 'приклад' });
+  };
+  for(let m = 0; m < 20; m++){
+    const d0 = new Date(nowD.getFullYear(), nowD.getMonth() - m, 1);
+    const ym = d0.getFullYear() + '-' + String(d0.getMonth()+1).padStart(2,'0');
+    pushExp(ym + '-05', 'Зарплата', 'Виплата ЗП майстрам', 8000 + Math.round(rnd()*1500), 'НАЛ');
+    pushExp(ym + '-05', 'Оренда', 'Оренда приміщення', 4000, 'Б/Н');
+    pushExp(ym + '-08', 'Матеріали', 'Грузики, вентилі, пластир', 900 + Math.round(rnd()*1700), 'НАЛ');
+    pushExp(ym + '-12', 'Паливо', 'Дизель / бензин', 500 + Math.round(rnd()*800), 'НАЛ');
+    pushExp(ym + '-15', 'Податки', 'Єдиний податок', 3000 + Math.round(rnd()*1200), 'Б/Н');
+    if(m % 2 === 0) pushExp(ym + '-18', 'Інструмент', 'Ремонт / купівля інструменту', 700 + Math.round(rnd()*2200), 'НАЛ');
+    if(m % 3 === 1) pushExp(ym + '-20', 'Інше', 'Дрібні витрати', 250 + Math.round(rnd()*500), 'НАЛ');
+  }
+
+  return { jobs, bookings, expenses };
+}
+
+function freshState(){
+  const d = demoData();
+  return {
+    v: 2,
+    settings: { shop: 'Автосервіс «Демо»', pct: 30, base: 'works', phone: '+380 00 000 00 00' },
+    jobs: d.jobs,
+    bookings: d.bookings,
+    expenses: d.expenses,
+    payments: [],
+    advances: [],
+    cash: {},
+    price: SEED.price.map(p => ({...p})),
+    customers: DEMO_CUSTOMERS.map(name => ({ name, discount: 0, note: '' })),
+    workers: DEMO_WORKERS.map(name => ({ name, role: 'Майстер' })),
+    categories: [...DEFAULT_CATEGORIES]
+  };
+}
+let state = load();
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return freshState();
+    const s = JSON.parse(raw);
+    if(!s || s.v !== 2 || !Array.isArray(s.jobs)) return freshState();
+    if(!Array.isArray(s.bookings)) s.bookings = [];
+    if(!s.cash || typeof s.cash !== 'object') s.cash = {};
+    if(!Array.isArray(s.advances)) s.advances = [];
+    if(!s.settings) s.settings = {};
+    if(s.settings.phone == null) s.settings.phone = '';
+    return s;
+  }catch(e){ console.warn('load failed', e); return freshState(); }
+}
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ toast('Не вдалось зберегти: ' + e.message); } }
+
+/* ============================== utils ============================== */
+const nf = new Intl.NumberFormat('uk-UA');
+const fmtN = n => nf.format(Math.round(n || 0));
+const fmt = n => fmtN(n) + ' ₴';
+const fmtD = iso => iso ? iso.slice(8,10) + '.' + iso.slice(5,7) + '.' + iso.slice(0,4) : '—';
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + '-' + Math.random().toString(36).slice(2,8).toUpperCase();
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('on'), 2600); }
+function sum(arr, f){ return arr.reduce((a,x)=> a + (f ? f(x) : x), 0); }
+const balanceOf = j => Math.max(0, (j.amount || 0) - (j.paid || 0));
+function inRange(d, from, to){ return (!from || d >= from) && (!to || d <= to); }
+
+/* ============================== derived ============================== */
+function filteredJobs(){
+  const f = ui.journal;
+  const q = (f.q || '').trim().toLowerCase();
+  return state.jobs
+    .filter(j => inRange(j.date, f.from, f.to))
+    .filter(j => !f.form || j.form === f.form)
+    .filter(j => !f.worker || j.worker === f.worker)
+    .filter(j => !q || (j.work + ' ' + j.customer + ' ' + (j.car||'') + ' ' + (j.note||'')).toLowerCase().includes(q))
+    .sort((a,b) => (b.date || '').localeCompare(a.date || '') || (b.id || '').localeCompare(a.id || ''));
+}
+function debtors(){
+  const m = new Map();
+  for(const j of state.jobs){
+    const b = balanceOf(j);
+    if(b <= 0.5) continue;
+    const k = j.customer || '—';
+    if(!m.has(k)) m.set(k, { name: k, debt: 0, count: 0, jobs: [] });
+    const o = m.get(k); o.debt += b; o.count++; o.jobs.push(j);
+  }
+  const out = [...m.values()].sort((a,b) => b.debt - a.debt);
+  out.forEach(o => o.jobs.sort((a,b)=> (a.date||'').localeCompare(b.date||'')));
+  return out;
+}
+function advancesFor(name){ return sum(state.advances.filter(a => a.customer === name), a => a.amount); }
+function salaryRows(jobs){
+  const pct = Number(state.settings.pct) || 0;
+  const by = {};
+  for(const j of jobs){
+    if(!by[j.date]) by[j.date] = { rev: 0, workers: new Set() };
+    by[j.date].rev += j.amount || 0;
+    if(j.worker) by[j.date].workers.add(j.worker);
+  }
+  return Object.keys(by).sort().map(date => {
+    const w = [...by[date].workers].filter(x => x && x !== '—' && x !== 'не вказано');
+    const people = Math.max(1, w.length);
+    const pool = by[date].rev * pct / 100;
+    return { date, rev: by[date].rev, people, pool, per: pool / people, workers: w };
+  });
+}
+
+/* ============================== actions ============================== */
+function saveJob(data, id){
+  let job;
+  if(id){
+    job = state.jobs.find(x => x.id === id);
+    if(!job) return;
+    Object.assign(job, data);
+    if(job.form === 'НАЛ'){ job.paid = job.amount; job.paidDate = job.date; }
+    else if(job.paid > job.amount){ job.paid = job.amount; }
+  } else {
+    job = { id: uid('ЗМ'), ...data };
+    if(job.form === 'НАЛ'){ job.paid = job.amount; job.paidDate = job.date; }
+    else job.paid = 0;
+    state.jobs.push(job);
+  }
+  save(); render(); toast(id ? 'Запис оновлено' : 'Роботу додано');
+  return job;
+}
+function deleteJob(id){
+  const j = state.jobs.find(x => x.id === id);
+  if(!j) return;
+  if(!confirm('Видалити запис «' + j.work + '» на ' + fmtN(j.amount) + ' ₴?')) return;
+  state.jobs = state.jobs.filter(x => x.id !== id);
+  save(); render(); toast('Видалено');
+}
+function acceptPayment(customer, amount, date, form, note){
+  const open = state.jobs
+    .filter(j => (j.customer || '—') === customer && balanceOf(j) > 0)
+    .sort((a,b) => (a.date||'').localeCompare(b.date||'') || (a.id||'').localeCompare(b.id||''));
+  let left = amount;
+  const alloc = [];
+  for(const j of open){
+    if(left <= 0) break;
+    const take = Math.min(balanceOf(j), left);
+    j.paid = (j.paid || 0) + take;
+    j.paidDate = date;
+    left -= take;
+    alloc.push({ id: j.id, sum: take });
+  }
+  if(alloc.length) state.payments.push({ id: uid('ОП'), date, customer, amount: amount - left, form, note: note || '', alloc });
+  if(left > 0) state.advances.push({ id: uid('АВ'), customer, amount: left, date });
+  save();
+  return { applied: amount - left, rest: left, count: alloc.length };
+}
+function addExpense(e){
+  state.expenses.push({ id: uid('ВТ'), ...e });
+  save(); render(); toast('Витрату додано');
+}
+function addCategory(name){
+  name = name.trim(); if(!name) return;
+  if(state.categories.includes(name)) return toast('Така категорія вже є');
+  state.categories.push(name); save(); render();
+}
+
+/* ============================== ui state ============================== */
+const ui = {
+  route: location.hash.replace('#/','') || 'overview',
+  journal: { q: '', from: '', to: '', form: '', worker: '' },
+  expenses: { from: '', to: '', cat: '' },
+  salary: { from: '', to: '' },
+  reports: { preset: 'all', from: '', to: '' },
+  bookings: { date: todayISO(), status: '' },
+  cash: { date: todayISO() },
+  analytics: { year: '', mode: 'year' },
+  refTab: 'price',
+  refQ: ''
+};
+const ROUTES = [
+  ['overview', 'Огляд', 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z'],
+  ['bookings', 'Записи', 'M4 6h16v15H4zM8 3v4M16 3v4M4 11h16'],
+  ['journal', 'Журнал', 'M4 6h16M4 12h16M4 18h10'],
+  ['cash', 'Каса', 'M3 7h18v10H3zM7 12h.01M12 12h6'],
+  ['debtors', 'Розрахунки', 'M3 7h18v12H3zM3 7l9-4 9 4M16 13h2'],
+  ['expenses', 'Витрати', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'],
+  ['analytics', 'Аналітика', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
+  ['reports', 'Звіти', 'M5 4h14v16H5zM9 8h6M9 12h6M9 16h3'],
+  ['refs', 'Довідники', 'M4 5a2 2 0 012-2h13v18H6a2 2 0 01-2-2zM8 7h7M8 11h7'],
+  ['settings', 'Налаштування', 'M4 6h16M4 12h16M4 18h16M8 4v4M15 10v4M11 16v4']
+];
+
+/* ============================== render core ============================== */
+function render(){
+  const nav = document.getElementById('nav');
+  nav.innerHTML = ROUTES.map(([k, label, path]) =>
+    `<button data-go="${k}" class="${ui.route===k?'on':''}"><svg viewBox="0 0 24 24"><path d="${path}"/></svg><span class="lbl">${label}</span></button>`
+  ).join('');
+  const titles = { overview:['Огляд','Зведення: записи, каса, борги'], bookings:['Записи клієнтів','Заявки: телефон, на місці, сайт'], journal:['Журнал робіт','Усі виконані роботи'], cash:['Каса','Звіт виконаних робіт за день і залишок готівки'], debtors:['Розрахунки','Борги клієнтів і прийом оплат'], expenses:['Витрати','Чеки та інші витрати'], analytics:['Аналітика витрат','Статті витрат по місяцях і роках'], reports:['Звіти','Період, розрізи, оборот'], refs:['Довідники','Прайс, замовники, працівники, категорії'], settings:['Налаштування','Дані та параметри'], book:['Запис на обслуговування',''] };
+  document.getElementById('title').textContent = titles[ui.route][0];
+  document.getElementById('subtitle').textContent = titles[ui.route][1];
+  document.getElementById('top-actions').innerHTML = topActions();
+  const v = document.getElementById('view');
+  const map = { overview: viewOverview, bookings: viewBookings, journal: viewJournal, cash: viewCash, debtors: viewDebtors, expenses: viewExpenses, analytics: viewAnalytics, reports: viewReports, refs: viewRefs, settings: viewSettings, book: viewBook };
+  v.innerHTML = (map[ui.route] || viewOverview)();
+  document.body.classList.toggle('public', ui.route === 'book');
+  bindView();
+}
+function topActions(){
+  if(ui.route === 'journal' || ui.route === 'overview') return `<button class="btn primary" data-act="add-job">+ Робота</button>`;
+  if(ui.route === 'bookings') return `<button class="btn" data-act="copy-book-link">Посилання для клієнта</button><button class="btn primary" data-act="add-booking">+ Заявка</button>`;
+  if(ui.route === 'cash') return `<button class="btn" data-act="print-day">Друк звіту</button>`;
+  if(ui.route === 'debtors') return `<button class="btn primary" data-act="pay-open">Прийняти оплату</button>`;
+  if(ui.route === 'expenses') return `<button class="btn primary" data-act="add-expense">+ Витрата</button>`;
+  return '';
+}
+function go(route){ ui.route = route; location.hash = '#/' + route; render(); window.scrollTo(0,0); }
+
+/* ============================== views ============================== */
+function viewOverview(){
+  const jobs = state.jobs;
+  const total = sum(jobs, j => j.amount);
+  const paid = sum(jobs, j => j.paid || 0);
+  const debt = total - paid;
+  const last = jobs.map(j => j.date).sort().slice(-1)[0] || todayISO();
+  const recent = [...jobs].sort((a,b) => (b.date||'').localeCompare(a.date||'')).slice(0, 6);
+  const byDate = {};
+  jobs.forEach(j => { byDate[j.date] = (byDate[j.date] || 0) + j.amount; });
+  const dates = Object.keys(byDate).sort().slice(-8);
+  const max = Math.max(1, ...dates.map(d => byDate[d]));
+  const ds = debtors().slice(0, 5);
+  return `
+  <div class="kpis">
+    <div class="card kpi blue"><div class="l">Виручка</div><div class="v">${fmt(total)}</div><div class="h">${jobs.length} робіт</div></div>
+    <div class="card kpi green"><div class="l">Оплачено</div><div class="v">${fmt(paid)}</div><div class="h">${total ? Math.round(paid/total*100) : 0}% виручки</div></div>
+    <div class="card kpi red"><div class="l">Борг</div><div class="v">${fmt(debt)}</div><div class="h">${debtors().length} замовник(ів)</div></div>
+    <div class="card kpi"><div class="l">Середній чек</div><div class="v">${fmt(jobs.length ? total/jobs.length : 0)}</div><div class="h">останній запис ${fmtD(last)}</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b>Виручка по днях</b><span class="muted small">останні ${dates.length} змін</span>
+      </div>
+      <div class="bars">${dates.map(d => `<div class="bar" title="${fmtD(d)} — ${fmt(byDate[d])}"><div class="val">${fmtN(byDate[d])}</div><div class="track"><div class="fill" style="height:${Math.round(byDate[d]/max*100)}%"></div></div><div class="cap">${fmtD(d).slice(0,5)}</div></div>`).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="pad" style="padding-bottom:6px"><b>Боржники</b></div>
+      ${ds.length ? ds.map(d => `<div class="debtor"><div><div class="n">${esc(d.name)}</div><div class="muted small">${d.count} робіт</div></div><div class="sum" style="color:var(--bad)">${fmt(d.debt)}</div></div>`).join('') : `<div class="empty"><b>Боргів немає</b>Усі роботи оплачені</div>`}
+    </div>
+  </div>
+  <h2 class="sec">Останні записи</h2>
+  <div class="card tablewrap"><table>
+    <thead><tr><th>Дата</th><th>Робота</th><th>Замовник</th><th class="num">Сума</th><th>Форма</th><th class="num">Борг</th></tr></thead>
+    <tbody>${recent.map(j => `<tr><td class="muted">${fmtD(j.date)}</td><td>${esc(j.work)}</td><td>${esc(j.customer)}</td><td class="num">${fmtN(j.amount)}</td><td>${badge(j.form)}</td><td class="num">${balanceOf(j) ? fmtN(balanceOf(j)) : '—'}</td></tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function badge(form){
+  const cls = { 'НАЛ':'nal', 'Б/Н':'bn', 'КАСКО':'kasko', 'БОРГ':'borg' }[form] || 'borg';
+  return `<span class="badge ${cls}">${esc(form)}</span>`;
+}
+
+function viewJournal(){
+  const rows = filteredJobs();
+  const total = sum(rows, j => j.amount);
+  const paid = sum(rows, j => j.paid || 0);
+  const f = ui.journal;
+  return `
+  <div class="toolbar">
+    <div class="grow"><input type="search" id="j-q" placeholder="Пошук: робота, машина, замовник, примітка" value="${esc(f.q)}"></div>
+    <input type="date" id="j-from" value="${f.from}" style="width:140px" title="від">
+    <input type="date" id="j-to" value="${f.to}" style="width:140px" title="до">
+    <select id="j-form" style="width:120px"><option value="">Всі форми</option>${FORMS.map(x => `<option ${f.form===x?'selected':''}>${x}</option>`).join('')}</select>
+    <select id="j-worker" style="width:170px"><option value="">Всі працівники</option>${state.workers.map(w => `<option ${f.worker===w.name?'selected':''}>${esc(w.name)}</option>`).join('')}</select>
+    <button class="btn sm" data-act="export-csv">CSV</button>
+    <button class="btn sm" data-act="reset-filters">Скинути</button>
+  </div>
+  <div class="card tablewrap">
+    <table>
+      <thead><tr><th>Дата</th><th>Робота</th><th>Машина</th><th>Замовник</th><th class="num">Сума</th><th>Форма</th><th class="num">Оплачено</th><th>Дата оплати</th><th>Працівник</th><th></th></tr></thead>
+      <tbody>
+      ${rows.length ? rows.map(j => `<tr>
+        <td class="muted small">${fmtD(j.date)}<div class="muted" style="font-size:10px">${esc(j.id)}</div></td>
+        <td>${esc(j.work)}${j.note ? `<div class="muted small">${esc(j.note)}</div>` : ''}</td>
+        <td class="small">${esc(j.car || '—')}</td>
+        <td>${esc(j.customer)}</td>
+        <td class="num">${fmtN(j.amount)}</td>
+        <td>${badge(j.form)}</td>
+        <td class="num">${j.paid ? fmtN(j.paid) : '—'}</td>
+        <td class="muted small">${j.paidDate ? fmtD(j.paidDate) : '—'}</td>
+        <td class="small">${esc(j.worker)}</td>
+        <td style="white-space:nowrap"><button class="btn sm ghost" data-edit="${j.id}">✎</button><button class="btn sm ghost" data-del="${j.id}" title="видалити">✕</button></td>
+      </tr>`).join('') : `<tr><td colspan="10"><div class="empty"><b>Нічого не знайдено</b>Змініть фільтри або додайте роботу</div></td></tr>`}
+      </tbody>
+    </table>
+    <div class="totals"><span>Показано: <b>${rows.length}</b></span><span>Сума: <b>${fmt(total)}</b></span><span>Оплачено: <b>${fmt(paid)}</b></span><span>Борг: <b style="color:var(--bad)">${fmt(total - paid)}</b></span></div>
+  </div>`;
+}
+
+function viewDebtors(){
+  const ds = debtors();
+  const total = sum(ds, d => d.debt);
+  return `
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card kpi red"><div class="l">Загальний борг</div><div class="v">${fmt(total)}</div></div>
+    <div class="card kpi"><div class="l">Замовників з боргом</div><div class="v">${ds.length}</div></div>
+    <div class="card kpi"><div class="l">Найбільший борг</div><div class="v">${fmt(ds[0] ? ds[0].debt : 0)}</div></div>
+  </div>
+  ${ds.length ? `<div class="card">${ds.map(d => `
+    <div class="pad" style="border-bottom:1px solid #f1f2f6">
+      <div class="debtor" style="padding:0;border:0">
+        <div>
+          <div class="n">${esc(d.name)} ${d.name === 'не вказано' ? '<span class="badge warn">заповнити</span>' : ''}</div>
+          <div class="muted small">${d.count} неоплачених робіт · ${fmt(d.debt)}${advancesFor(d.name) ? ' · аванс ' + fmt(advancesFor(d.name)) : ''}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="sum" style="color:var(--bad);font-size:18px">${fmt(d.debt)}</div>
+          <button class="btn sm" data-pay="${esc(d.name)}">Оплата</button>
+          <button class="btn sm" data-report="${esc(d.name)}">Звіт</button>
+        </div>
+      </div>
+      <details class="jobs"><summary>Показати роботи</summary>
+        <table><thead><tr><th>Дата</th><th>Робота</th><th class="num">Сума</th><th class="num">Борг</th><th>Форма</th></tr></thead>
+        <tbody>${d.jobs.map(j => `<tr><td>${fmtD(j.date)}</td><td>${esc(j.work)}</td><td class="num">${fmtN(j.amount)}</td><td class="num">${fmtN(balanceOf(j))}</td><td>${badge(j.form)}</td></tr>`).join('')}</tbody></table>
+      </details>
+    </div>`).join('')}</div>` : `<div class="card empty"><b>Боргів немає</b>Усі роботи оплачені</div>`}`;
+}
+
+function viewExpenses(){
+  const f = ui.expenses;
+  const rows = state.expenses
+    .filter(e => inRange(e.date, f.from, f.to))
+    .filter(e => !f.cat || e.category === f.cat)
+    .sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  const total = sum(rows, e => e.amount);
+  return `
+  <div class="toolbar">
+    <input type="date" id="e-from" value="${f.from}" style="width:140px">
+    <input type="date" id="e-to" value="${f.to}" style="width:140px">
+    <select id="e-cat" style="width:180px"><option value="">Всі категорії</option>${state.categories.map(c => `<option ${f.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    <span class="muted small" style="margin-left:auto">Всього за фільтром: <b style="color:var(--ink)">${fmt(total)}</b></span>
+  </div>
+  <div class="card tablewrap">
+    <table>
+      <thead><tr><th>Дата</th><th>Категорія</th><th>Опис</th><th class="num">Сума</th><th>Статус</th><th></th></tr></thead>
+      <tbody>${rows.length ? rows.map(e => `<tr>
+        <td class="muted small">${fmtD(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.description)}</td>
+        <td class="num">${fmtN(e.amount)}</td>
+        <td>${e.status === 'підтверджено' ? '<span class="badge nal">підтверджено</span>' : '<span class="badge warn">на перевірці</span>'}</td>
+        <td style="white-space:nowrap"><button class="btn sm ghost" data-exp-ok="${e.id}">✓</button><button class="btn sm ghost" data-exp-del="${e.id}">✕</button></td>
+      </tr>`).join('') : `<tr><td colspan="6"><div class="empty"><b>Витрат немає</b>Додайте першу витрату — вручну або чеком</div></td></tr>`}</tbody>
+    </table>
+  </div>`;
+}
+
+function viewSalary(){
+  const f = ui.salary;
+  const jobs = state.jobs.filter(j => inRange(j.date, f.from, f.to));
+  const rows = salaryRows(jobs);
+  const totalRev = sum(rows, r => r.rev);
+  const totalPool = sum(rows, r => r.pool);
+  const pct = Number(state.settings.pct) || 0;
+  return `
+  <div class="toolbar">
+    <input type="date" id="s-from" value="${f.from}" style="width:140px">
+    <input type="date" id="s-to" value="${f.to}" style="width:140px">
+    <span class="muted small">Відсоток: <b style="color:var(--ink)">${pct}%</b> · змінюється в «Налаштуваннях»</span>
+  </div>
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card kpi blue"><div class="l">Виручка за період</div><div class="v">${fmt(totalRev)}</div></div>
+    <div class="card kpi green"><div class="l">Фонд ЗП (${pct}%)</div><div class="v">${fmt(totalPool)}</div></div>
+    <div class="card kpi"><div class="l">Змін</div><div class="v">${rows.length}</div></div>
+  </div>
+  <div class="card tablewrap"><table>
+    <thead><tr><th>Дата</th><th>Працівники</th><th class="num">Людей</th><th class="num">Виручка</th><th class="num">%</th><th class="num">Фонд ЗП</th><th class="num">На людину</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td>${fmtD(r.date)}</td><td class="small">${esc(r.workers.join(', ') || '—')}</td>
+      <td class="num">${r.people}</td><td class="num">${fmtN(r.rev)}</td><td class="num">${pct}%</td>
+      <td class="num">${fmtN(r.pool)}</td><td class="num"><b>${fmtN(r.per)}</b></td>
+    </tr>`).join('') || `<tr><td colspan="7"><div class="empty"><b>Немає даних</b>Змініть період</div></td></tr>`}</tbody>
+  </table>
+  <div class="totals"><span>Фонд ЗП: <b>${fmt(totalPool)}</b></span><span>Змін: <b>${rows.length}</b></span></div>
+  </div>`;
+}
+
+function periodJobs(){
+  const r = ui.reports;
+  return state.jobs.filter(j => inRange(j.date, r.from, r.to));
+}
+function viewReports(){
+  const r = ui.reports;
+  const jobs = periodJobs();
+  const expenses = state.expenses.filter(e => inRange(e.date, r.from, r.to));
+  const total = sum(jobs, j => j.amount);
+  const paid = sum(jobs, j => j.paid || 0);
+  const expTotal = sum(expenses, e => e.amount);
+  const byForm = {}, byWorker = {}, byDay = {}, byWork = {};
+  jobs.forEach(j => {
+    byForm[j.form] = (byForm[j.form] || 0) + j.amount;
+    byWorker[j.worker || '—'] = (byWorker[j.worker || '—'] || 0) + j.amount;
+    byDay[j.date] = (byDay[j.date] || 0) + j.amount;
+    byWork[j.work] = (byWork[j.work] || 0) + j.amount;
+  });
+  const days = Object.keys(byDay).sort();
+  const maxDay = Math.max(1, ...days.map(d => byDay[d]));
+  const topWorks = Object.entries(byWork).sort((a,b) => b[1] - a[1]).slice(0, 8);
+  const maxWork = Math.max(1, ...topWorks.map(w => w[1]));
+  const byCat = {};
+  expenses.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + e.amount; });
+  const presets = [['all','Весь час'],['last','Остання зміна'],['month','Цей місяць'],['prev','Минулий місяць'],['30','Останні 30 днів'],['year','Цей рік']];
+  return `
+  <div class="toolbar">
+    ${presets.map(([k, l]) => `<button class="btn sm ${r.preset===k?'primary':''}" data-preset="${k}">${l}</button>`).join('')}
+    <input type="date" id="r-from" value="${r.from}" style="width:140px">
+    <input type="date" id="r-to" value="${r.to}" style="width:140px">
+    <button class="btn sm" data-act="print-report">Друк</button>
+  </div>
+  <div class="kpis">
+    <div class="card kpi blue"><div class="l">Виручка</div><div class="v">${fmt(total)}</div><div class="h">${jobs.length} робіт</div></div>
+    <div class="card kpi green"><div class="l">Оплачено</div><div class="v">${fmt(paid)}</div><div class="h">${total ? Math.round(paid/total*100) : 0}%</div></div>
+    <div class="card kpi red"><div class="l">Борг</div><div class="v">${fmt(total - paid)}</div></div>
+    <div class="card kpi"><div class="l">Середній чек</div><div class="v">${fmt(jobs.length ? total/jobs.length : 0)}</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card pad">
+      <b>По формі оплати</b>
+      ${Object.keys(byForm).length ? Object.entries(byForm).map(([k,v]) => `<div class="hbar"><div class="t">${badge(k)}</div><div class="tr"><i style="width:${Math.round(v/Math.max(1,total)*100)}%"></i></div><div class="v">${fmtN(v)}</div></div>`).join('') : '<div class="empty">Немає даних</div>'}
+    </div>
+    <div class="card pad">
+      <b>По працівниках</b>
+      ${Object.keys(byWorker).length ? Object.entries(byWorker).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<div class="hbar"><div class="t">${esc(k)}</div><div class="tr"><i style="width:${Math.round(v/Math.max(1,total)*100)}%"></i></div><div class="v">${fmtN(v)}</div></div>`).join('') : '<div class="empty">Немає даних</div>'}
+    </div>
+  </div>
+  <h2 class="sec">Виручка по днях</h2>
+  <div class="card pad">
+    ${days.length ? `<div class="bars">${days.map(d => `<div class="bar" title="${fmtD(d)} — ${fmt(byDay[d])}"><div class="val">${fmtN(byDay[d])}</div><div class="track"><div class="fill" style="height:${Math.round(byDay[d]/maxDay*100)}%"></div></div><div class="cap">${fmtD(d).slice(0,5)}</div></div>`).join('')}</div>` : '<div class="empty">Немає даних за період</div>'}
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card pad">
+      <b>Топ послуг</b>
+      ${topWorks.length ? topWorks.map(([k,v]) => `<div class="hbar"><div class="t" title="${esc(k)}">${esc(k)}</div><div class="tr"><i style="width:${Math.round(v/maxWork*100)}%"></i></div><div class="v">${fmtN(v)}</div></div>`).join('') : '<div class="empty">Немає даних</div>'}
+    </div>
+    <div class="card pad">
+      <b>Оборот</b>
+      <div class="totals" style="border-top:0;background:transparent;padding:8px 0">
+        <span>Доходи: <b>${fmt(total)}</b></span><span>Витрати: <b>${fmt(expTotal)}</b></span><span>Сальдо: <b style="color:${total-expTotal>=0?'var(--ok)':'var(--bad)'}">${fmt(total-expTotal)}</b></span>
+      </div>
+      ${Object.keys(byCat).length ? Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<div class="hbar"><div class="t">${esc(k)}</div><div class="tr"><i style="width:${Math.round(v/Math.max(1,expTotal)*100)}%;background:var(--bad)"></i></div><div class="v">${fmtN(v)}</div></div>`).join('') : '<div class="muted small">Витрат за період немає</div>'}
+    </div>
+  </div>`;
+}
+
+function viewRefs(){
+  const tab = ui.refTab;
+  let body = '';
+  if(tab === 'price'){
+    const q = (ui.refQ || '').toLowerCase();
+    const items = state.price.filter(p => !q || p.name.toLowerCase().includes(q));
+    body = `<div class="toolbar"><input type="search" id="ref-q" placeholder="Пошук по прайсу" value="${esc(ui.refQ)}"><button class="btn primary" data-act="add-price">+ Позиція</button></div>
+    <div class="card tablewrap"><table><thead><tr><th>Послуга</th><th>Група</th><th class="num">Ціна</th><th></th></tr></thead>
+    <tbody>${items.map((p,i) => `<tr><td>${esc(p.name)}</td><td class="muted small">${esc(p.group)}</td><td class="num">${fmtN(p.price)}</td><td><button class="btn sm ghost" data-price-del="${esc(p.name)}">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  if(tab === 'customers'){
+    body = `<div class="toolbar"><button class="btn primary" data-act="add-customer">+ Замовник</button></div>
+    <div class="card tablewrap"><table><thead><tr><th>Замовник</th><th class="num">Знижка, %</th><th>Нотатка</th><th></th></tr></thead>
+    <tbody>${state.customers.map(c => `<tr><td>${esc(c.name)}</td><td class="num">${c.discount || 0}</td><td class="muted small">${esc(c.note || '')}</td><td><button class="btn sm ghost" data-cust-del="${esc(c.name)}">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  if(tab === 'workers'){
+    body = `<div class="toolbar"><button class="btn primary" data-act="add-worker">+ Працівник</button></div>
+    <div class="card tablewrap"><table><thead><tr><th>ПІБ</th><th>Посада</th><th></th></tr></thead>
+    <tbody>${state.workers.map(w => `<tr><td>${esc(w.name)}</td><td class="muted">${esc(w.role || '')}</td><td><button class="btn sm ghost" data-worker-del="${esc(w.name)}">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  if(tab === 'categories'){
+    body = `<div class="toolbar"><button class="btn primary" data-act="add-category">+ Категорія</button></div>
+    <div class="card tablewrap"><table><thead><tr><th>Категорія</th><th></th></tr></thead>
+    <tbody>${state.categories.map(c => `<tr><td>${esc(c)}</td><td><button class="btn sm ghost" data-cat-del="${esc(c)}">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  const tabs = [['price','Прайс'],['customers','Замовники'],['workers','Працівники'],['categories','Категорії']];
+  return `<div class="toolbar">${tabs.map(([k,l]) => `<button class="btn sm ${tab===k?'primary':''}" data-reftab="${k}">${l}</button>`).join('')}</div>${body}`;
+}
+
+function viewSettings(){
+  const s = state.settings;
+  return `
+  <div class="grid2">
+    <div class="card pad">
+      <b>Зарплата</b>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+        <div><label class="f">Відсоток від виручки, %</label><input type="number" id="set-pct" min="0" max="100" value="${s.pct}"></div>
+        <div><label class="f">База</label><select id="set-base"><option value="works" ${s.base==='works'?'selected':''}>від суми робіт</option><option value="all" ${s.base==='all'?'selected':''}>від загальної суми</option></select></div>
+      </div>
+      <div style="margin-top:12px"><button class="btn primary" data-act="save-settings">Зберегти</button></div>
+    </div>
+    <div class="card pad">
+      <b>Дані</b>
+      <div class="muted small" style="margin:8px 0 12px">Усе зберігається в цьому браузері (localStorage). Робіть резервну копію перед чисткою кешу.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" data-act="export-json">Експорт JSON</button>
+        <button class="btn" data-act="import-json">Імпорт JSON</button>
+        <button class="btn danger" data-act="reset-demo">Скинути до демо</button>
+        <button class="btn danger" data-act="clear-all">Очистити все</button>
+      </div>
+      <input type="file" id="import-file" accept=".json" style="display:none">
+    </div>
+  </div>
+  <div class="card pad" style="margin-top:16px">
+    <b>Запис клієнтів</b>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+      <div><label class="f">Телефон для запису (для кнопки «Зателефонувати»)</label><input type="text" id="set-phone" value="${esc(s.phone || '')}" placeholder="+380..."></div>
+      <div><label class="f">Посилання для клієнта</label><input type="text" readonly value="${esc(location.href.split('#')[0] + '#/book')}" onclick="this.select()"></div>
+    </div>
+    <div class="muted small" style="margin-top:8px">Клієнт відкриває посилання, заповнює форму й надсилає заявку в Telegram/WhatsApp — ви додаєте її в «Записи».</div>
+  </div>
+  <div class="card pad" style="margin-top:16px">
+    <b>Стан</b>
+    <div class="muted small" style="margin-top:6px">Записів у журналі: ${state.jobs.length} · заявок: ${state.bookings.length} · витрат: ${state.expenses.length} · позицій прайсу: ${state.price.length}</div>
+  </div>`;
+}
+
+
+/* ============================== v2: записи, каса, аналітика ============================== */
+function bookingBadge(st){
+  const map = { 'нове':'warn', 'підтверджено':'bn', 'виконано':'nal', 'скасовано':'borg' };
+  return `<span class="badge ${map[st] || 'borg'}">${esc(st)}</span>`;
+}
+function viewBookings(){
+  const f = ui.bookings;
+  const rows = state.bookings
+    .filter(b => !f.date || b.date === f.date)
+    .filter(b => !f.status || b.status === f.status)
+    .sort((a,b) => ((a.date||'') + (a.time||'')).localeCompare((b.date||'') + (b.time||'')));
+  const today = todayISO();
+  const todays = state.bookings.filter(b => b.date === today && b.status !== 'скасовано');
+  const upcoming = state.bookings.filter(b => b.date > today && (b.status === 'нове' || b.status === 'підтверджено')).length;
+  return `
+  <div class="toolbar">
+    <input type="date" id="bk-date" value="${f.date}" style="width:160px">
+    <select id="bk-status" style="width:170px"><option value="">Всі статуси</option>${['нове','підтверджено','виконано','скасовано'].map(x => `<option ${f.status===x?'selected':''}>${x}</option>`).join('')}</select>
+    <button class="btn sm" data-act="bk-today">Сьогодні</button>
+    <button class="btn sm" data-act="bk-all">Всі дати</button>
+    <span class="muted small" style="margin-left:auto">Сьогодні: <b style="color:var(--ink)">${todays.length}</b> · заплановано: <b style="color:var(--ink)">${upcoming}</b></span>
+  </div>
+  <div class="card tablewrap"><table>
+    <thead><tr><th>Дата / час</th><th>Клієнт</th><th>Авто</th><th>Послуга</th><th class="num">Ціна</th><th>Майстер</th><th>Джерело</th><th>Статус</th><th></th></tr></thead>
+    <tbody>${rows.length ? rows.map(b => `<tr>
+      <td class="small"><b>${fmtD(b.date)}</b><div class="muted">${esc(b.time || '')}</div></td>
+      <td style="white-space:nowrap"><b>${esc(b.name)}</b><div class="muted small">${b.phone ? `<a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>` : ''}</div></td>
+      <td>${esc(b.car || '—')}</td>
+      <td>${esc(b.service || '—')}${b.note ? `<div class="muted small">${esc(b.note)}</div>` : ''}</td>
+      <td class="num">${b.price ? fmtN(b.price) : '—'}</td>
+      <td class="small">${esc(b.master || '—')}</td>
+      <td class="small">${esc(b.source || '—')}</td>
+      <td>${bookingBadge(b.status)}</td>
+      <td style="white-space:nowrap">
+        ${b.status === 'нове' ? `<button class="btn sm ghost" data-bk-confirm="${b.id}" title="Підтвердити">✓</button>` : ''}
+        ${(b.status === 'нове' || b.status === 'підтверджено') ? `<button class="btn sm" data-bk-done="${b.id}">Виконати</button>` : ''}
+        <button class="btn sm ghost" data-bk-edit="${b.id}">✎</button>
+        <button class="btn sm ghost" data-bk-del="${b.id}">✕</button>
+      </td>
+    </tr>`).join('') : `<tr><td colspan="9"><div class="empty"><b>Записів немає</b>Натисни «+ Заявка» — дзвінок, клієнт на місці або заявка з сайту</div></td></tr>`}</tbody>
+  </table>
+  <div class="totals"><span>Показано: <b>${rows.length}</b></span><span>Сьогодні активних: <b>${todays.length}</b></span><span>Заплановано наперед: <b>${upcoming}</b></span></div>
+  </div>`;
+}
+
+/* ---------- каса / звіт за день ---------- */
+function cashSummary(date){
+  const jobs = state.jobs.filter(j => j.date === date);
+  const exps = state.expenses.filter(e => e.date === date);
+  const pays = state.payments.filter(p => p.date === date);
+  const revenue = sum(jobs, j => j.amount);
+  const cashJobs = sum(jobs.filter(j => j.form === 'НАЛ'), j => j.paid || 0);
+  const cashPays = sum(pays.filter(p => p.form === 'НАЛ'), p => p.amount);
+  const cashIn = cashJobs + cashPays;
+  const cashless = sum(jobs, j => j.paid || 0) - cashJobs + sum(pays.filter(p => p.form !== 'НАЛ'), p => p.amount);
+  const debt = sum(jobs, j => balanceOf(j));
+  const expTotal = sum(exps, e => e.amount);
+  const expCash = sum(exps.filter(e => e.form !== 'Б/Н'), e => e.amount);
+  const open = Number(state.cash[date] || 0);
+  const close = open + cashIn - expCash;
+  return { jobs, exps, pays, revenue, cashIn, cashless, debt, expTotal, expCash, open, close };
+}
+function viewCash(){
+  const date = ui.cash.date || todayISO();
+  const c = cashSummary(date);
+  const isToday = date === todayISO();
+  return `
+  <div class="toolbar">
+    <button class="btn sm" data-act="cash-prev">‹</button>
+    <input type="date" id="c-date" value="${date}" style="width:160px">
+    <button class="btn sm" data-act="cash-next">›</button>
+    <button class="btn sm" data-act="cash-today">Сьогодні</button>
+    <span class="muted small" style="margin-left:auto">${isToday ? 'Поточний день' : fmtD(date)}</span>
+  </div>
+  <div class="kpis">
+    <div class="card kpi blue"><div class="l">Виручка за день</div><div class="v">${fmt(c.revenue)}</div><div class="h">${c.jobs.length} робіт</div></div>
+    <div class="card kpi green"><div class="l">Готівка надійшла</div><div class="v">${fmt(c.cashIn)}</div><div class="h">НАЛ за день</div></div>
+    <div class="card kpi"><div class="l">Безготівка / каско</div><div class="v">${fmt(c.cashless)}</div><div class="h">Б/Н і КАСКО</div></div>
+    <div class="card kpi red"><div class="l">Борг за день</div><div class="v">${fmt(c.debt)}</div><div class="h">не оплачено</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card pad">
+      <b>Каса</b>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px;font-size:14px">
+        <span class="muted">Залишок на початок дня</span>
+        <input type="number" id="cash-open" value="${c.open}" style="width:130px;text-align:right">
+        <span class="muted">+ Готівка надійшла</span><b>${fmtN(c.cashIn)}</b>
+        <span class="muted">− Витрати готівкою</span><b>${fmtN(c.expCash)}</b>
+        <span style="border-top:1px solid var(--line);padding-top:8px;font-weight:600">Залишок на кінець дня</span>
+        <b style="border-top:1px solid var(--line);padding-top:8px;font-size:18px;color:${c.close >= 0 ? 'var(--ok)' : 'var(--bad)'}">${fmtN(c.close)} ₴</b>
+      </div>
+      <div class="muted small" style="margin-top:8px">Початок дня вводиться вручну, решта рахується сама.</div>
+    </div>
+    <div class="card pad">
+      <b>Підсумок дня</b>
+      <div class="totals" style="border:0;background:transparent;padding:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <span>Витрати за день: <b>${fmt(c.expTotal)}</b></span>
+        <span>з них готівкою: <b>${fmt(c.expCash)}</b></span>
+        <span>Оплати (розрахунки): <b>${fmt(sum(c.pays, p => p.amount))}</b></span>
+        <span>Робіт: <b>${c.jobs.length}</b></span>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">Виконані роботи <span class="muted">${fmtD(date)}</span></h2>
+  <div class="card tablewrap"><table>
+    <thead><tr><th>Робота</th><th>Авто</th><th>Клієнт</th><th class="num">Сума</th><th>Форма</th><th class="num">Оплачено</th><th>Майстер</th></tr></thead>
+    <tbody>${c.jobs.length ? c.jobs.map(j => `<tr>
+      <td>${esc(j.work)}</td><td>${esc(j.car || '—')}</td><td>${esc(j.customer)}</td>
+      <td class="num">${fmtN(j.amount)}</td><td>${badge(j.form)}</td>
+      <td class="num">${j.paid ? fmtN(j.paid) : '—'}</td><td class="small">${esc(j.worker)}</td>
+    </tr>`).join('') : `<tr><td colspan="7"><div class="empty"><b>Робіт за цей день немає</b>Оберіть іншу дату</div></td></tr>`}</tbody>
+  </table></div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div>
+      <h2 class="sec" style="margin-top:0">Витрати за день</h2>
+      <div class="card tablewrap"><table>
+        <thead><tr><th>Категорія</th><th>Опис</th><th class="num">Сума</th><th>Оплата</th></tr></thead>
+        <tbody>${c.exps.length ? c.exps.map(e => `<tr><td>${esc(e.category)}</td><td>${esc(e.description)}</td><td class="num">${fmtN(e.amount)}</td><td class="small">${esc(e.form || 'НАЛ')}</td></tr>`).join('') : `<tr><td colspan="4"><div class="empty">Витрат немає</div></td></tr>`}</tbody>
+      </table></div>
+    </div>
+    <div>
+      <h2 class="sec" style="margin-top:0">Розрахунки з клієнтами за день</h2>
+      <div class="card tablewrap"><table>
+        <thead><tr><th>Клієнт</th><th class="num">Сума</th><th>Форма</th><th>Закрито робіт</th></tr></thead>
+        <tbody>${c.pays.length ? c.pays.map(p => `<tr><td>${esc(p.customer)}</td><td class="num">${fmtN(p.amount)}</td><td class="small">${esc(p.form)}</td><td>${(p.alloc || []).length}</td></tr>`).join('') : `<tr><td colspan="4"><div class="empty">Оплат не було</div></td></tr>`}</tbody>
+      </table></div>
+    </div>
+  </div>`;
+}
+
+/* ---------- аналітика витрат ---------- */
+function viewAnalytics(){
+  const years = [...new Set(state.expenses.map(e => (e.date || '').slice(0,4)).filter(Boolean))].sort();
+  const y = ui.analytics.year && (ui.analytics.year === 'all' || years.includes(ui.analytics.year)) ? ui.analytics.year : (years[years.length-1] || String(new Date().getFullYear()));
+  const cats = [...new Set([...state.categories, ...state.expenses.map(e => e.category)])].filter(Boolean);
+  const isAll = y === 'all';
+  const MNAMES = ['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
+  const rowsData = state.expenses.filter(e => isAll || (e.date || '').startsWith(y));
+  const grid = {}; cats.forEach(c => grid[c] = Array(12).fill(0));
+  rowsData.forEach(e => { const mi = Number((e.date || '').slice(5,7)) - 1; if(mi >= 0 && mi < 12) grid[e.category][mi] += e.amount; });
+  const monthTot = MNAMES.map((_, i) => sum(cats, c => grid[c][i]));
+  const catTot = {}; cats.forEach(c => catTot[c] = sum(grid[c]));
+  const grand = sum(monthTot);
+  const maxMonth = Math.max(1, ...monthTot);
+  const yearTot = {}; cats.forEach(c => yearTot[c] = 0);
+  const yearMap = {}; years.forEach(yy => yearMap[yy] = 0);
+  state.expenses.forEach(e => { const yy = (e.date || '').slice(0,4); if(yearMap[yy] != null) yearMap[yy] += e.amount; if(yearTot[e.category] != null) yearTot[e.category] += e.amount; });
+  const topCat = Object.entries(catTot).sort((a,b) => b[1] - a[1])[0];
+  return `
+  <div class="toolbar">
+    <span class="muted small">Період:</span>
+    <select id="an-year" style="width:150px"><option value="all" ${isAll ? 'selected' : ''}>Всі роки</option>${years.map(yy => `<option ${yy === y ? 'selected' : ''}>${yy}</option>`).join('')}</select>
+    <span class="muted small" style="margin-left:auto">Джерело: «Витрати»</span>
+  </div>
+  <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card kpi blue"><div class="l">Витрати ${isAll ? 'за весь час' : 'за ' + y}</div><div class="v">${fmt(grand)}</div><div class="h">${rowsData.length} записів</div></div>
+    <div class="card kpi"><div class="l">Середньо на місяць</div><div class="v">${fmt(grand / Math.max(1, monthTot.filter(x => x > 0).length))}</div><div class="h">по місяцях з витратами</div></div>
+    <div class="card kpi amber"><div class="l">Найбільша стаття</div><div class="v">${topCat ? fmt(topCat[1]) : '—'}</div><div class="h">${topCat ? esc(topCat[0]) : ''}</div></div>
+    <div class="card kpi red"><div class="l">Найважчий місяць</div><div class="v">${fmt(Math.max(0, ...monthTot))}</div><div class="h">${MNAMES[monthTot.indexOf(Math.max(...monthTot))] || '—'}</div></div>
+  </div>
+
+  <h2 class="sec">Статті витрат по місяцях <span class="muted">${isAll ? 'усі роки разом' : y + ' рік'}</span></h2>
+  <div class="card tablewrap"><table class="pivot">
+    <thead><tr><th>Стаття</th>${MNAMES.map(m => `<th class="num">${m}</th>`).join('')}<th class="num">Разом</th></tr></thead>
+    <tbody>${cats.map(c => `<tr>
+      <td>${esc(c)}</td>
+      ${grid[c].map(v => `<td class="num ${v ? '' : 'muted'}">${v ? fmtN(v) : '·'}</td>`).join('')}
+      <td class="num"><b>${fmtN(catTot[c])}</b></td>
+    </tr>`).join('')}</tbody>
+    <tfoot><tr><td>Разом</td>${monthTot.map(v => `<td class="num">${v ? fmtN(v) : '·'}</td>`).join('')}<td class="num"><b>${fmtN(grand)}</b></td></tr></tfoot>
+  </table></div>
+
+  <h2 class="sec">Динаміка по місяцях</h2>
+  <div class="card pad">
+    <div class="bars">${monthTot.map((v, i) => `<div class="bar" title="${MNAMES[i]} — ${fmt(v)}"><div class="val">${v ? fmtN(v) : ''}</div><div class="track"><div class="fill" style="height:${Math.round(v / maxMonth * 100)}%"></div></div><div class="cap">${MNAMES[i]}</div></div>`).join('')}</div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card pad">
+      <b>Структура витрат</b>
+      ${Object.entries(catTot).filter(x => x[1] > 0).sort((a,b) => b[1] - a[1]).map(([c, v]) => `<div class="hbar"><div class="t" title="${esc(c)}">${esc(c)}</div><div class="tr"><i style="width:${Math.round(v / Math.max(1, grand) * 100)}%;background:var(--bad)"></i></div><div class="v">${fmtN(v)}</div></div>`).join('') || '<div class="muted small">Витрат немає</div>'}
+    </div>
+    <div class="card pad">
+      <b>По роках</b>
+      <table class="tbl" style="margin-top:8px">
+        <thead><tr><th>Стаття</th>${years.map(yy => `<th style="text-align:right">${yy}</th>`).join('')}<th style="text-align:right">Разом</th></tr></thead>
+        <tbody>${cats.map(c => `<tr><td>${esc(c)}</td>${years.map(yy => `<td style="text-align:right">${fmtN(sum(state.expenses.filter(e => e.category === c && (e.date||'').startsWith(yy)), e => e.amount))}</td>`).join('')}<td style="text-align:right"><b>${fmtN(yearTot[c])}</b></td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ---------- публичная страница записи ---------- */
+function viewBook(){
+  const price = state.price || [];
+  return `<div class="book-card">
+    <div class="kicker">Запис на обслуговування</div>
+    <h1>${esc(state.settings.shop || 'Автосервіс')}</h1>
+    <p class="lead" style="font-size:15px;margin:4px 0 16px">Заповніть форму — ми звʼяжемося і підтвердимо час.</p>
+    <form id="book-form">
+      <div class="row"><div><label class="f">Імʼя</label><input name="name" required placeholder="Ваше імʼя"></div>
+        <div><label class="f">Телефон</label><input name="phone" type="tel" required placeholder="0XX XXX XX XX"></div></div>
+      <div class="row"><div><label class="f">Авто</label><input name="car" placeholder="марка або номер"></div>
+        <div><label class="f">Послуга</label><select name="service">${price.map(p => `<option>${esc(p.name)}</option>`).join('')}<option>Інше / консультація</option></select></div></div>
+      <div class="row"><div><label class="f">Дата</label><input type="date" name="date" required value="${todayISO()}"></div>
+        <div><label class="f">Час</label><input type="time" name="time" value="10:00"></div></div>
+      <div class="row1"><label class="f">Коментар</label><input name="note" placeholder="необовʼязково"></div>
+      <button class="btn primary" style="width:100%;justify-content:center;padding:12px">Записатися</button>
+    </form>
+    <div id="book-result" style="margin-top:14px"></div>
+  </div>`;
+}
+
+/* ============================== modals ============================== */
+function openModal(html, onMount){
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `<div class="modal"><div class="box">${html}</div></div>`;
+  document.body.style.overflow = 'hidden';
+  const back = root.querySelector('.modal'); back.addEventListener('mousedown', e => { if(e.target === back) closeModal(); });
+  if(onMount) onMount(root);
+  const first = root.querySelector('input,select,button');
+  if(first) setTimeout(() => first.focus(), 30);
+}
+function closeModal(){
+  document.getElementById('modal-root').innerHTML = '';
+  document.body.style.overflow = '';
+}
+let pendingBooking = null;
+function jobModal(id, preset){
+  const j = id ? state.jobs.find(x => x.id === id) : null;
+  const d = j || Object.assign({ date: todayISO(), work: '', car: '', customer: 'Роздріб', amount: '', form: 'НАЛ', worker: state.workers[0] ? state.workers[0].name : '', note: '' }, preset || {});
+  const cars = [...new Set(state.jobs.map(x => x.car).filter(Boolean))];
+  const works = [...new Set(state.jobs.map(x => x.work).filter(Boolean))];
+  openModal(`
+    <h3>${j ? 'Редагувати роботу' : 'Нова робота'}</h3>
+    <form id="job-form">
+      <div class="row">
+        <div><label class="f">Дата</label><input type="date" name="date" required value="${esc(d.date)}"></div>
+        <div><label class="f">Працівник</label><select name="worker">${state.workers.map(w => `<option ${w.name===d.worker?'selected':''}>${esc(w.name)}</option>`).join('')}</select></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Клієнт</label><input type="text" name="customer" list="cust-list" placeholder="Роздріб" value="${esc(d.customer)}"><datalist id="cust-list">${state.customers.map(c => `<option value="${esc(c.name)}">`).join('')}</datalist></div>
+        <div><label class="f">Машина</label><input type="text" name="car" list="car-list" placeholder="напр. Сід, R16" value="${esc(d.car || '')}"><datalist id="car-list">${cars.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
+      </div>
+      <div class="row1"><label class="f">Послуга з прайсу</label>
+        <select id="pick-price"><option value="">— обрати позицію —</option>${state.price.map(p => `<option value="${esc(p.name)}" data-price="${p.price}">${esc(p.name)} — ${p.price} ₴</option>`).join('')}</select>
+      </div>
+      <div class="row">
+        <div><label class="f">Послуга</label><input type="text" name="work" required list="work-list" placeholder="напр. Шиномонтаж R16" value="${esc(d.work)}"><datalist id="work-list">${works.map(w => `<option value="${esc(w)}">`).join('')}</datalist></div>
+        <div><label class="f">Ціна, ₴</label><input type="number" name="amount" required min="0" step="1" value="${d.amount}" placeholder="0"></div>
+      </div>
+      <div class="row1"><label class="f">Спосіб оплати</label>
+        <div class="seg" id="form-seg">${FORMS.map(f => `<button type="button" data-form="${f}" class="${d.form === f ? 'on' : ''}">${f}</button>`).join('')}</div>
+        <input type="hidden" name="form" value="${esc(d.form)}">
+      </div>
+      <div class="row1"><label class="f">Примітка</label><input type="text" name="note" value="${esc(d.note || '')}" placeholder="необовʼязково"></div>
+      <div class="actions"><button type="button" class="btn" data-act="modal-close">Скасувати</button><button class="btn primary">Зберегти</button></div>
+    </form>`, root => {
+      const seg = root.querySelector('#form-seg');
+      seg.addEventListener('click', e => {
+        const b = e.target.closest('[data-form]'); if(!b) return;
+        seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+        root.querySelector('input[name=form]').value = b.dataset.form;
+      });
+      const sel = root.querySelector('#pick-price');
+      sel.addEventListener('change', () => {
+        const opt = sel.options[sel.selectedIndex];
+        if(!opt.dataset.price) return;
+        root.querySelector('input[name=work]').value = opt.value;
+        root.querySelector('input[name=amount]').value = opt.dataset.price;
+      });
+      root.querySelector('#job-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const amount = Number(fd.get('amount'));
+        if(!(amount >= 0)){ toast('Вкажіть суму'); return; }
+        const saved = saveJob({ date: fd.get('date'), work: fd.get('work').trim(), car: (fd.get('car') || '').trim(), customer: (fd.get('customer') || '').trim() || 'Роздріб', amount, form: fd.get('form'), worker: fd.get('worker'), note: (fd.get('note') || '').trim() }, id);
+        if(pendingBooking){
+          pendingBooking.status = 'виконано';
+          pendingBooking.jobId = saved ? saved.id : null;
+          pendingBooking = null;
+          save(); render();
+        }
+        closeModal();
+      });
+    });
+}
+function bookingToJob(id){
+  const b = state.bookings.find(x => x.id === id);
+  if(!b) return;
+  pendingBooking = b;
+  jobModal(null, {
+    date: b.date || todayISO(), work: b.service || '', car: b.car || '',
+    customer: b.name || 'Роздріб', amount: b.price || '', form: 'НАЛ',
+    worker: b.master || (state.workers[0] ? state.workers[0].name : ''),
+    note: ('Заявка ' + (b.phone || '')).trim()
+  });
+}
+function bookingModal(id){
+  const b = id ? state.bookings.find(x => x.id === id) : null;
+  const d = b || { date: todayISO(), time: '', name: '', phone: '', car: '', service: '', price: '', master: state.workers[0] ? state.workers[0].name : '', source: 'телефон', status: 'нове', note: '' };
+  openModal(`
+    <h3>${b ? 'Редагувати заявку' : 'Нова заявка'}</h3>
+    <form id="bk-form">
+      <div class="row">
+        <div><label class="f">Клієнт</label><input name="name" required placeholder="Імʼя" value="${esc(d.name)}"></div>
+        <div><label class="f">Телефон</label><input name="phone" type="tel" placeholder="0XX XXX XX XX" value="${esc(d.phone || '')}"></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Авто</label><input name="car" placeholder="марка або номер" value="${esc(d.car || '')}"></div>
+        <div><label class="f">Джерело</label><select name="source">${['телефон','на місці','сайт','бот'].map(x => `<option ${x === d.source ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+      </div>
+      <div class="row1"><label class="f">Послуга з прайсу</label>
+        <select id="bk-price"><option value="">— обрати позицію —</option>${state.price.map(p => `<option value="${esc(p.name)}" data-price="${p.price}">${esc(p.name)} — ${p.price} ₴</option>`).join('')}</select>
+      </div>
+      <div class="row">
+        <div><label class="f">Послуга</label><input name="service" placeholder="напр. Шиномонтаж R16" value="${esc(d.service || '')}"></div>
+        <div><label class="f">Ціна, ₴</label><input name="price" type="number" min="0" value="${d.price || ''}"></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Дата</label><input type="date" name="date" required value="${esc(d.date)}"></div>
+        <div><label class="f">Час</label><input type="time" name="time" value="${esc(d.time || '')}"></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Майстер</label><select name="master">${state.workers.map(w => `<option ${w.name === d.master ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}</select></div>
+        <div><label class="f">Примітка</label><input name="note" value="${esc(d.note || '')}"></div>
+      </div>
+      <div class="actions"><button type="button" class="btn" data-act="modal-close">Скасувати</button><button class="btn primary">Зберегти</button></div>
+    </form>`, root => {
+      const sel = root.querySelector('#bk-price');
+      sel.addEventListener('change', () => {
+        const o = sel.options[sel.selectedIndex];
+        if(!o.dataset.price) return;
+        root.querySelector('[name=service]').value = o.value;
+        root.querySelector('[name=price]').value = o.dataset.price;
+      });
+      root.querySelector('#bk-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const data = {
+          name: fd.get('name').trim(), phone: fd.get('phone').trim(), car: fd.get('car').trim(),
+          service: fd.get('service').trim(), price: Number(fd.get('price')) || 0,
+          date: fd.get('date'), time: fd.get('time'), master: fd.get('master'),
+          source: fd.get('source'), note: fd.get('note').trim()
+        };
+        if(id){ Object.assign(state.bookings.find(x => x.id === id), data); }
+        else { state.bookings.push({ id: uid('ЗП'), status: 'нове', created: new Date().toISOString(), jobId: null, ...data }); }
+        save(); closeModal(); render(); toast(id ? 'Заявку оновлено' : 'Заявку додано');
+      });
+    });
+}
+function payModal(name){
+  const ds = debtors();
+  const d = ds.find(x => x.name === name);
+  const names = ds.map(x => x.name);
+  openModal(`
+    <h3>Прийняти оплату</h3>
+    <form id="pay-form">
+      <div class="row1"><label class="f">Замовник</label>
+        <select name="customer">${names.map(n => `<option ${n===name?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+      <div class="row">
+        <div><label class="f">Сума, ₴</label><input type="number" name="amount" required min="1" value="${d ? Math.round(d.debt) : ''}"></div>
+        <div><label class="f">Дата</label><input type="date" name="date" required value="${todayISO()}"></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Форма</label><select name="form"><option>НАЛ</option><option>Б/Н</option></select></div>
+        <div><label class="f">Примітка</label><input type="text" name="note" placeholder="напр. оплата за 3 замовлення"></div>
+      </div>
+      <div class="muted small" style="margin-top:6px">Оплата закриє найстаріші борги (FIFO). Якщо сума більша — залишок піде в аванс.</div>
+      <div class="actions"><button type="button" class="btn" data-act="modal-close">Скасувати</button><button class="btn primary">Зарахувати</button></div>
+    </form>`, root => {
+      root.querySelector('#pay-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const res = acceptPayment(fd.get('customer'), Number(fd.get('amount')), fd.get('date'), fd.get('form'), fd.get('note'));
+        closeModal(); render();
+        toast(`Закрито ${res.count} робіт на ${fmtN(res.applied)}` + (res.rest > 0 ? `, ${fmtN(res.rest)} ₴ — аванс` : ''));
+      });
+    });
+}
+function expenseModal(){
+  openModal(`
+    <h3>Нова витрата</h3>
+    <form id="exp-form">
+      <div class="row">
+        <div><label class="f">Дата</label><input type="date" name="date" required value="${todayISO()}"></div>
+        <div><label class="f">Категорія</label><select name="category">${state.categories.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>
+      </div>
+      <div class="row1"><label class="f">Опис</label><input type="text" name="description" required placeholder="напр. ґрузики, вентилі"></div>
+      <div class="row">
+        <div><label class="f">Сума, ₴</label><input type="number" name="amount" required min="1" value=""></div>
+        <div><label class="f">Оплата</label><select name="form"><option>НАЛ</option><option>Б/Н</option></select></div>
+      </div>
+      <div class="row1"><label class="f">Статус</label><select name="status"><option>на перевірці</option><option>підтверджено</option></select></div>
+      <div class="actions"><button type="button" class="btn" data-act="modal-close">Скасувати</button><button class="btn primary">Додати</button></div>
+    </form>`, root => {
+      root.querySelector('#exp-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        addExpense({ date: fd.get('date'), category: fd.get('category'), description: fd.get('description').trim(), amount: Number(fd.get('amount')), form: fd.get('form') || 'НАЛ', status: fd.get('status'), source: 'вручну' });
+        closeModal();
+      });
+    });
+}
+function simpleModal(title, fields, onSubmit){
+  openModal(`<h3>${esc(title)}</h3><form id="sm-form">${fields.map(f => f.type === 'select'
+    ? `<div class="row1"><label class="f">${esc(f.label)}</label><select name="${f.name}">${f.options.map(o => `<option>${esc(o)}</option>`).join('')}</select></div>`
+    : `<div class="row1"><label class="f">${esc(f.label)}</label><input type="text" name="${f.name}" value="${esc(f.value || '')}" ${f.required ? 'required' : ''}></div>`).join('')}
+    <div class="actions"><button type="button" class="btn" data-act="modal-close">Скасувати</button><button class="btn primary">Додати</button></div></form>`, root => {
+    root.querySelector('#sm-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const obj = {}; fd.forEach((v,k) => obj[k] = String(v).trim());
+      onSubmit(obj); closeModal();
+    });
+  });
+}
+
+/* ============================== export / print ============================== */
+function exportCSV(){
+  const rows = filteredJobs();
+  const head = ['ID','Дата','Найменування робіт','Машина','Замовник','Сума до сплати','Форма оплати','Оплата що надійшла','Дата оплати','ПІБ працівника','Примітка'];
+  const csv = [head.join(';')].concat(rows.map(j => [j.id, j.date, j.work, j.car || '', j.customer, j.amount, j.form, j.paid || 0, j.paidDate || '', j.worker, j.note || ''].map(v => `"${String(v).replace(/"/g,'""')}"`).join(';'))).join('\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'zhurnal_' + todayISO() + '.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('CSV завантажено');
+}
+function contractorReport(name){
+  const jobs = state.jobs.filter(j => (j.customer || '—') === name).sort((a,b) => (a.date||'').localeCompare(b.date||''));
+  const total = sum(jobs, j => j.amount);
+  const paid = sum(jobs, j => j.paid || 0);
+  document.getElementById('print-area').innerHTML = `
+    <h2 style="margin:0 0 4px">ЗВІТ ВИКОНАНИХ РОБІТ</h2>
+    <div style="margin-bottom:10px">Контрагент: <b>${esc(name)}</b> · станом на ${fmtD(todayISO())}</div>
+    <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr><th>ID</th><th>Дата</th><th>Підпис</th><th>Найменування робіт</th><th>Замовник</th><th>Сума до сплати</th><th>Форма оплати</th><th>Оплата що надійшла</th><th>Дата оплати</th><th>ПІБ працівника</th></tr></thead>
+      <tbody>${jobs.map(j => `<tr><td>${esc(j.id)}</td><td>${fmtD(j.date)}</td><td></td><td>${esc(j.work)}</td><td>${esc(j.customer)}</td><td style="text-align:right">${fmtN(j.amount)}</td><td>${esc(j.form)}</td><td style="text-align:right">${j.paid ? fmtN(j.paid) : ''}</td><td>${j.paidDate ? fmtD(j.paidDate) : ''}</td><td>${esc(j.worker)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="5" style="text-align:right"><b>Разом</b></td><td style="text-align:right"><b>${fmtN(total)}</b></td><td></td><td style="text-align:right"><b>${fmtN(paid)}</b></td><td colspan="2"></td></tr>
+      <tr><td colspan="5" style="text-align:right"><b>Борг на дату</b></td><td colspan="5"><b>${fmtN(total - paid)}</b></td></tr></tfoot>
+    </table>`;
+  window.print();
+}
+function printReport(){
+  const jobs = periodJobs();
+  const total = sum(jobs, j => j.amount);
+  const paid = sum(jobs, j => j.paid || 0);
+  const byForm = {};
+  jobs.forEach(j => byForm[j.form] = (byForm[j.form] || 0) + j.amount);
+  document.getElementById('print-area').innerHTML = `
+    <h2 style="margin:0 0 4px">ЗВІТ ЗА ПЕРІОД</h2>
+    <div style="margin-bottom:10px">${ui.reports.from ? fmtD(ui.reports.from) : 'початок'} — ${ui.reports.to ? fmtD(ui.reports.to) : 'сьогодні'} · робіт: ${jobs.length}</div>
+    <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr><th>Дата</th><th>Робота</th><th>Авто</th><th>Замовник</th><th>Сума</th><th>Форма</th><th>Оплачено</th><th>Працівник</th></tr></thead>
+      <tbody>${jobs.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(j => `<tr><td>${fmtD(j.date)}</td><td>${esc(j.work)}</td><td>${esc(j.car || '')}</td><td>${esc(j.customer)}</td><td style="text-align:right">${fmtN(j.amount)}</td><td>${esc(j.form)}</td><td style="text-align:right">${j.paid ? fmtN(j.paid) : ''}</td><td>${esc(j.worker)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="4" style="text-align:right"><b>Разом</b></td><td style="text-align:right"><b>${fmtN(total)}</b></td><td colspan="2" style="text-align:right"><b>Оплачено ${fmtN(paid)}</b></td><td></td></tr></tfoot>
+    </table>
+    <div style="margin-top:10px">По формах: ${Object.entries(byForm).map(([k,v]) => `${esc(k)} — ${fmtN(v)}`).join(', ') || '—'}</div>`;
+  window.print();
+}
+
+/* ============================== events ============================== */
+function bindView(){
+  const view = document.getElementById('view');
+  const on = (sel, ev, fn) => view.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn));
+
+  on('input#j-q', 'input', e => { ui.journal.q = e.target.value; render(); const i = document.getElementById('j-q'); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+  on('input#j-from', 'change', e => { ui.journal.from = e.target.value; render(); });
+  on('input#j-to', 'change', e => { ui.journal.to = e.target.value; render(); });
+  on('select#j-form', 'change', e => { ui.journal.form = e.target.value; render(); });
+  on('select#j-worker', 'change', e => { ui.journal.worker = e.target.value; render(); });
+  on('#bk-date', 'change', e => { ui.bookings.date = e.target.value; render(); });
+  on('#bk-status', 'change', e => { ui.bookings.status = e.target.value; render(); });
+  on('#c-date', 'change', e => { ui.cash.date = e.target.value; render(); });
+  on('#cash-open', 'change', e => { state.cash[ui.cash.date || todayISO()] = Number(e.target.value) || 0; save(); render(); });
+  on('#an-year', 'change', e => { ui.analytics.year = e.target.value; render(); });
+  on('[data-bk-edit]', 'click', e => bookingModal(e.target.dataset.bkEdit));
+  on('[data-bk-del]', 'click', e => { const id = e.target.dataset.bkDel; if(!confirm('Видалити заявку?')) return; state.bookings = state.bookings.filter(b => b.id !== id); save(); render(); });
+  on('[data-bk-confirm]', 'click', e => { const b = state.bookings.find(x => x.id === e.target.dataset.bkConfirm); if(b){ b.status = 'підтверджено'; save(); render(); } });
+  on('[data-bk-done]', 'click', e => bookingToJob(e.target.dataset.bkDone));
+  const bform = view.querySelector('#book-form');
+  if(bform) bform.addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const svc = fd.get('service');
+    const pr = (state.price.find(p => p.name === svc) || {}).price || 0;
+    const b = { id: uid('ЗП'), date: fd.get('date'), time: fd.get('time'), name: fd.get('name').trim(), phone: fd.get('phone').trim(), car: fd.get('car').trim(), service: svc, price: pr, master: '', source: 'сайт', status: 'нове', note: fd.get('note').trim(), created: new Date().toISOString(), jobId: null };
+    state.bookings.push(b); save();
+    const text = `Заявка на запис: ${b.name}, ${b.phone}, ${b.car || 'авто не вказано'}, ${b.service}, ${fmtD(b.date)} ${b.time}`;
+    window.__bookText = text;
+    const tel = (state.settings.phone || '').replace(/[^\d+]/g, '');
+    const res = document.getElementById('book-result');
+    res.innerHTML = `<div class="note ok" style="margin-top:0">Заявку збережено. Щоб ми її побачили — надішліть повідомлення:</div>
+      <div class="toolbar" style="margin-top:10px">
+        <a class="btn primary" target="_blank" href="https://t.me/share/url?url=&text=${encodeURIComponent(text)}">Telegram</a>
+        <a class="btn" target="_blank" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp</a>
+        ${tel ? `<a class="btn" href="tel:${esc(tel)}">Зателефонувати</a>` : ''}
+        <button class="btn" type="button" data-act="copy-book-text">Скопіювати текст</button>
+      </div>`;
+    e.target.reset();
+  });
+  on('[data-edit]', 'click', e => jobModal(e.target.dataset.edit));
+  on('[data-del]', 'click', e => deleteJob(e.target.dataset.del));
+  on('[data-pay]', 'click', e => payModal(e.target.dataset.pay));
+  on('[data-report]', 'click', e => contractorReport(e.target.dataset.report));
+  on('[data-exp-ok]', 'click', e => { const x = state.expenses.find(z => z.id === e.target.dataset.expOk); if(x){ x.status = 'підтверджено'; save(); render(); } });
+  on('[data-exp-del]', 'click', e => { const id = e.target.dataset.expDel; if(!confirm('Видалити витрату?')) return; state.expenses = state.expenses.filter(z => z.id !== id); save(); render(); });
+  on('[data-preset]', 'click', e => { applyPreset(e.target.dataset.preset); render(); });
+  on('#r-from', 'change', e => { ui.reports.from = e.target.value; ui.reports.preset = 'custom'; render(); });
+  on('#r-to', 'change', e => { ui.reports.to = e.target.value; ui.reports.preset = 'custom'; render(); });
+  on('#e-from', 'change', e => { ui.expenses.from = e.target.value; render(); });
+  on('#e-to', 'change', e => { ui.expenses.to = e.target.value; render(); });
+  on('#e-cat', 'change', e => { ui.expenses.cat = e.target.value; render(); });
+  on('#s-from', 'change', e => { ui.salary.from = e.target.value; render(); });
+  on('#s-to', 'change', e => { ui.salary.to = e.target.value; render(); });
+  on('[data-reftab]', 'click', e => { ui.refTab = e.target.dataset.reftab; render(); });
+  on('#ref-q', 'input', e => { ui.refQ = e.target.value; render(); const i = document.getElementById('ref-q'); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+  on('[data-price-del]', 'click', e => { const n = e.target.dataset.priceDel; state.price = state.price.filter(p => p.name !== n); save(); render(); });
+  on('[data-cust-del]', 'click', e => { const n = e.target.dataset.custDel; if(!confirm('Видалити замовника ' + n + '?')) return; state.customers = state.customers.filter(c => c.name !== n); save(); render(); });
+  on('[data-worker-del]', 'click', e => { const n = e.target.dataset.workerDel; if(!confirm('Видалити працівника ' + n + '?')) return; state.workers = state.workers.filter(w => w.name !== n); save(); render(); });
+  on('[data-cat-del]', 'click', e => { const n = e.target.dataset.catDel; if(!confirm('Видалити категорію ' + n + '?')) return; state.categories = state.categories.filter(c => c !== n); save(); render(); });
+  on('#set-pct', 'change', e => {});
+  on('#import-file', 'change', e => {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => { try{ const s = JSON.parse(r.result); if(!Array.isArray(s.jobs)) throw new Error('не схоже на журнал'); s.v = 2; state = s; save(); render(); toast('Імпортовано: ' + s.jobs.length + ' робіт'); }catch(err){ toast('Помилка імпорту: ' + err.message); } };
+    r.readAsText(f);
+  });
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-act]');
+  if(!t) return;
+  if(t.dataset.go){ go(t.dataset.go); return; }
+  const act = t.dataset.act;
+  if(!act) return;
+  if(act === 'add-job') jobModal(null);
+  if(act === 'add-booking') bookingModal(null);
+  if(act === 'copy-book-link'){ const url = location.href.split('#')[0] + '#/book'; try{ navigator.clipboard.writeText(url); toast('Посилання скопійовано'); }catch(e){ prompt('Посилання для клієнта:', url); } }
+  if(act === 'copy-book-text'){ try{ navigator.clipboard.writeText(window.__bookText || ''); toast('Текст скопійовано'); }catch(e){} }
+  if(act === 'print-day') printDay();
+  if(act === 'cash-prev'){ ui.cash.date = shiftISO(ui.cash.date || todayISO(), -1); render(); }
+  if(act === 'cash-next'){ ui.cash.date = shiftISO(ui.cash.date || todayISO(), 1); render(); }
+  if(act === 'cash-today'){ ui.cash.date = todayISO(); render(); }
+  if(act === 'bk-today'){ ui.bookings.date = todayISO(); render(); }
+  if(act === 'bk-all'){ ui.bookings.date = ''; render(); }
+  if(act === 'add-expense') expenseModal();
+  if(act === 'pay-open') payModal(null);
+  if(act === 'modal-close') closeModal();
+  if(act === 'export-csv') exportCSV();
+  if(act === 'reset-filters'){ ui.journal = { q: '', from: '', to: '', form: '', worker: '' }; render(); }
+  if(act === 'print-report') printReport();
+  if(act === 'save-settings'){ state.settings.pct = clamp(Number(document.getElementById('set-pct').value) || 0, 0, 100); state.settings.base = document.getElementById('set-base').value; const ph = document.getElementById('set-phone'); if(ph) state.settings.phone = ph.value.trim(); save(); render(); toast('Збережено'); }
+  if(act === 'export-json'){
+    const blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'avtolikego-backup-' + todayISO() + '.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000); toast('Файл завантажено');
+  }
+  if(act === 'import-json') document.getElementById('import-file').click();
+  if(act === 'reset-demo'){ if(confirm('Скинути все до демо-даних (101 запис)? Поточні правки зникнуть.')){ state = freshState(); save(); render(); toast('Скинуто до демо'); } }
+  if(act === 'clear-all'){ if(confirm('Очистити взагалі всі дані?')){ state = freshState(); state.jobs = []; state.expenses = []; state.customers = []; state.payments = []; state.advances = []; save(); render(); toast('Очищено'); } }
+  if(act === 'add-price') simpleModal('Нова позиція прайсу', [{ label: 'Назва', name: 'name', required: true }, { label: 'Ціна, ₴', name: 'price', required: true }, { label: 'Група', name: 'group', value: 'Додатково' }], o => { state.price.push({ name: o.name, price: Number(o.price) || 0, group: o.group || 'Додатково' }); save(); render(); });
+  if(act === 'add-customer') simpleModal('Новий замовник', [{ label: 'Назва', name: 'name', required: true }, { label: 'Знижка, %', name: 'discount' }, { label: 'Нотатка', name: 'note' }], o => { state.customers.push({ name: o.name, discount: Number(o.discount) || 0, note: o.note }); save(); render(); });
+  if(act === 'add-worker') simpleModal('Новий працівник', [{ label: 'ПІБ', name: 'name', required: true }, { label: 'Посада', name: 'role', value: 'Майстер' }], o => { state.workers.push({ name: o.name, role: o.role }); save(); render(); });
+  if(act === 'add-category') simpleModal('Нова категорія', [{ label: 'Назва', name: 'name', required: true }], o => addCategory(o.name));
+});
+
+function shiftISO(iso, n){
+  const d = new Date(iso + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function printDay(){
+  const date = ui.cash.date || todayISO();
+  const c = cashSummary(date);
+  document.getElementById('print-area').innerHTML = `
+    <h2 style="margin:0 0 4px">ЗВІТ ВИКОНАНИХ РОБІТ ЗА ДЕНЬ</h2>
+    <div style="margin-bottom:10px">${fmtD(date)} · робіт: ${c.jobs.length} · майстри: ${esc([...new Set(c.jobs.map(j => j.worker))].join(', ') || '—')}</div>
+    <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr><th>Робота</th><th>Авто</th><th>Клієнт</th><th>Сума</th><th>Форма</th><th>Оплачено</th><th>Майстер</th></tr></thead>
+      <tbody>${c.jobs.map(j => `<tr><td>${esc(j.work)}</td><td>${esc(j.car || '')}</td><td>${esc(j.customer)}</td><td style="text-align:right">${fmtN(j.amount)}</td><td>${esc(j.form)}</td><td style="text-align:right">${j.paid ? fmtN(j.paid) : ''}</td><td>${esc(j.worker)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="3" style="text-align:right"><b>Разом</b></td><td style="text-align:right"><b>${fmtN(c.revenue)}</b></td><td colspan="3" style="text-align:right"><b>Оплачено ${fmtN(c.revenue - c.debt)}</b></td></tr></tfoot>
+    </table>
+    <h3 style="margin:14px 0 6px">Каса</h3>
+    <table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px">
+      <tr><td>Залишок на початок дня</td><td style="text-align:right">${fmtN(c.open)}</td></tr>
+      <tr><td>+ Готівка надійшла</td><td style="text-align:right">${fmtN(c.cashIn)}</td></tr>
+      <tr><td>− Витрати готівкою</td><td style="text-align:right">${fmtN(c.expCash)}</td></tr>
+      <tr><td><b>Залишок на кінець дня</b></td><td style="text-align:right"><b>${fmtN(c.close)}</b></td></tr>
+    </table>
+    ${c.exps.length ? `<h3 style="margin:14px 0 6px">Витрати</h3><table border="1" cellspacing="0" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px"><tr><th>Категорія</th><th>Опис</th><th>Сума</th><th>Оплата</th></tr>${c.exps.map(e => `<tr><td>${esc(e.category)}</td><td>${esc(e.description)}</td><td style="text-align:right">${fmtN(e.amount)}</td><td>${esc(e.form || 'НАЛ')}</td></tr>`).join('')}</table>` : ''}
+    <div style="margin-top:18px;display:flex;justify-content:space-between;font-size:12px"><span>Майстер: __________________</span><span>Власник: __________________</span></div>`;
+  window.print();
+}
+function applyPreset(p){
+  const r = ui.reports;
+  r.preset = p;
+  if(p === 'all'){ r.from = ''; r.to = ''; return; }
+  if(p === 'last'){ const ds = state.jobs.map(j => j.date).filter(Boolean).sort(); const last = ds[ds.length-1] || ''; r.from = last; r.to = last; return; }
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const d = dt => dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
+  if(p === 'month'){ r.from = d(new Date(y, m, 1)); r.to = d(new Date(y, m+1, 0)); }
+  if(p === 'prev'){ r.from = d(new Date(y, m-1, 1)); r.to = d(new Date(y, m, 0)); }
+  if(p === '30'){ const dd = new Date(now.getTime() - 29*86400000); r.from = d(dd); r.to = d(now); }
+  if(p === 'year'){ r.from = d(new Date(y,0,1)); r.to = d(new Date(y,11,31)); }
+}
+
+window.addEventListener('hashchange', () => {
+  const r = location.hash.replace('#/','') || 'overview';
+  if(r !== ui.route){ ui.route = r; render(); }
+});
+render();
+</script>
+</body>
+</html>
